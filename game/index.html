@@ -8,7 +8,7 @@ body{background:linear-gradient(180deg,#7ec8f7 0%,#bfe8ff 34%,#ffe9b8 78%,#ffd98
 header{display:flex;align-items:center;gap:14px;height:54px}
 h1{font-size:33px;white-space:nowrap;letter-spacing:2px;color:#7a2d0c;text-shadow:0 2px 0 #fff3cf,0 4px 0 #e8a33d}
 h1 .sun{color:#e07b12}
-.hook{font-size:15.5px;font-style:italic;color:#5b3a14;background:rgba(255,248,220,.85);border:2px solid #c98a2e;border-radius:12px;padding:7px 14px}
+.hook{font-size:17px;font-weight:bold;font-style:italic;color:#5b3a14;background:rgba(255,248,220,.85);border:2px solid #c98a2e;border-radius:12px;padding:7px 14px}
 .hook b{color:#b33a12}
 #hud{margin-left:auto;display:flex;gap:8px}
 .pill{background:#fff7dd;border:2px solid #c98a2e;border-radius:12px;padding:6px 12px;font-size:16px;font-weight:bold;text-align:center;min-width:92px}
@@ -62,7 +62,7 @@ kbd{background:#fff;border:1.5px solid #b98d4a;border-bottom-width:3px;border-ra
 <div id="app">
 <header>
   <h1><span class="sun">☀</span> SUNFALL BANNER</h1>
-  <div class="hook">Every hero you move, <b>the storm moves too</b> — out-plan the telegraphed tempest across 3 maps.</div>
+  <div class="hook">⚔ BREAK THE STORM'S PLAN — foes show <b>who they'll hit, for how much</b>. Flank, stun, seize the banner!</div>
   <div id="hud">
     <div class="pill"><small>MAP</small><span id="hudMap">1 / 3</span></div>
     <div class="pill"><small>ROUND</small><span id="hudRound">1</span></div>
@@ -72,7 +72,7 @@ kbd{background:#fff;border:1.5px solid #b98d4a;border-bottom-width:3px;border-ra
 </header>
 <main>
   <div id="boardWrap"><canvas id="cv" width="702" height="546"></canvas>
-<div style="color:#ffe9b8;font-size:14.5px;padding:7px 6px 2px;text-align:center">🌲 Pinewood +2 DEF · ⛰ Sunhill +1 DEF/range · ✦ Shrine heals · 〰 River blocks · ⚠ foe intent will hit there · dashed line = who the storm targets</div></div>
+<div style="color:#ffe9b8;font-size:14.5px;padding:7px 6px 2px;text-align:center">☀ 5 HEROES: Mira · Bram · Sella · Odo · Pip &nbsp;|&nbsp; 3 MAPS: Dawn Ford → Ember Hollow ⚑ → Storm Crown 👑 VEX &nbsp;|&nbsp; FLANK +3 · STORM SURGE every 3rd round</div></div>
   <aside>
     <div class="card" id="objective"></div>
     <div class="card" id="unitCard">
@@ -177,8 +177,13 @@ function reach(u){ // Dijkstra movement tiles
    const nc=c+t.cost;if(nc<=u.move&&(best[key(nx,ny)]===undefined||nc<best[key(nx,ny)])){
     best[key(nx,ny)]=nc;prev[key(nx,ny)]=key(x,y);pq.push([nc,nx,ny]);}}}
  return best;}
+function flanked(att,def){if(att.side!=='hero')return false;
+ const dx=Math.sign(def.x-att.x),dy=Math.sign(def.y-att.y);
+ const ally=unitAt(def.x+dx,def.y+dy);return !!(ally&&ally.side==='hero'&&ally!==att);}
 function damage(att,def,base){const t=terr(def.x,def.y);
- return Math.max(1,(base!==undefined?base:att.atk+(att.bonus||0))-def.def-t.def);}
+ const flank=base===undefined&&flanked(att,def)?3:0;
+ const surge=att.side==='foe'&&G.round%3===0?2:0;
+ return Math.max(1,(base!==undefined?base:att.atk+(att.bonus||0))+flank+surge-def.def-t.def);}
 function computeIntent(){ // telegraph: each foe picks target it can reach+hit
  for(const f of alive('foe')){f.intent=null;
   let best=null;
@@ -199,7 +204,7 @@ function beep(f,d,type){if(!soundOn)return;try{AC=AC||new(window.AudioContext||w
 function float(x,y,txt,col){G.floats.push({x,y,txt,col,t:0});}
 function strike(att,def,base,label){const dmg=damage(att,def,base);def.hp-=dmg;att.bonus=0;
  float(def.x,def.y,'-'+dmg,def.side==='hero'?'#d13a2e':'#7a2d0c');G.shake=5;beep(def.side==='hero'?160:520,.18,'square');
- log(att.face+' '+att.name.split(',')[0]+' '+(label||'hits')+' '+def.name.split(',')[0]+' for '+dmg+(def.hp<=0?' — DOWN!':' ('+Math.max(0,def.hp)+' HP left)'));
+ log(att.face+' '+att.name.split(',')[0]+(base===undefined&&flanked(att,def)?' ⚔ FLANKS (+3) ':' ')+(label||'hits')+' '+def.name.split(',')[0]+' for '+dmg+(def.hp<=0?' — DOWN!':' ('+Math.max(0,def.hp)+' HP left)'));
  if(def.hp<=0){def.hp=0;if(att.side==='hero')G.score+=def.kind==='vex'?500:100;}
  return dmg;}
 function checkEnd(){
@@ -231,7 +236,7 @@ function advance(){ // run foe turns until a hero is up (with small delays for r
  if(!u){ // round over: shrine heals, cooldowns tick
    for(const h of alive('hero'))if(G.terrain[h.y][h.x]==='S'){h.hp=Math.min(h.maxhp,h.hp+5);float(h.x,h.y,'+5','#2e8a3a');}
    G.units.forEach(x=>{if(x.cd>0)x.cd--;});
-   G.round++;log('— Round '+G.round+' — intent refreshed.');beginRound();refresh();return;}
+   G.round++;log(G.round%3===0?'🌩 STORM SURGE! Foes hit +2 this round — break their intent!':'— Round '+G.round+' — intent refreshed. Flank a foe (ally opposite) for +3.');beginRound();refresh();return;}
  if(u.hp<=0){G.qi++;advance();return;}
  if(u.stun>0){u.stun--;log('💫 '+u.name.split(',')[0]+' is stunned and skips!');u.done=true;G.qi++;advance();return;}
  if(u.side==='foe'){refresh();setTimeout(()=>{if(G.phase==='play'&&current()===u)foeAct(u);},qs.get('shot')?0:420);return;}
@@ -392,7 +397,7 @@ cv.addEventListener('mousemove',e=>{hover=tileFromEvent(e);cursor=hover;
  const cur=current();const f=unitAt(hover.x,hover.y);
  if(cur&&cur.side==='hero'&&f&&f.side==='foe'){
   const inR=dist(cur,f)<=effRange(cur);
-  $('forecast').innerHTML=inR?'<b>Forecast:</b> '+cur.name.split(' ')[0]+' hits '+f.name.split(',')[0]+' for <b>'+damage(cur,f)+'</b>'+(f.hp<=damage(cur,f)?' — <b>lethal!</b>':' ('+f.hp+' HP → '+(f.hp-damage(cur,f))+')')+'. '+f.name.split(',')[0]+' intends '+ (f.intent?f.intent.target.split(' ')[0]+' -'+f.intent.dmg:'—')+'.'
+  $('forecast').innerHTML=inR?'<b>Forecast:</b> '+cur.name.split(' ')[0]+(flanked(cur,f)?' ⚔ FLANKS':' hits')+' '+f.name.split(',')[0]+' for <b>'+damage(cur,f)+'</b>'+(flanked(cur,f)?' (incl. +3 flank)':'')+(f.hp<=damage(cur,f)?' — <b>lethal!</b>':' ('+f.hp+' HP → '+(f.hp-damage(cur,f))+')')+'. '+f.name.split(',')[0]+' intends '+ (f.intent?f.intent.target.split(' ')[0]+' -'+f.intent.dmg:'—')+'.'
    :'<b>'+f.name+'</b> is out of '+cur.name.split(' ')[0]+'’s range '+effRange(cur)+' (distance '+dist(cur,f)+'). Its intent: '+(f.intent?f.intent.target.split(' ')[0]+' -'+f.intent.dmg:'—')+'.';
  }else if(f){$('forecast').innerHTML='<b>'+f.name+'</b> — '+f.role+'. Tile: '+terr(f.x,f.y).name+(terr(f.x,f.y).note?' ('+terr(f.x,f.y).note+')':'')+'.';}
  else{const t=terr(hover.x,hover.y);$('forecast').innerHTML='Tile: <b>'+t.name+'</b>'+(t.note?' — '+t.note:'')+'. Blue = move · red frame = strike range · ⚠ = foe will hit there.';}
@@ -431,7 +436,7 @@ function stageShot(kind){
  if(kind==='start'){ // cover: Mira selected, blue move + red range + intent visible
    const mira=G.units[0];mira.x=3;mira.y=3;G.queue.sort((a,b)=>b.spd-a.spd);
    G.qi=G.queue.indexOf(mira);G.selected=mira;G.mode='move';computeIntent();
-   log('☀ Mira steps onto the ford — blue move tiles, red strike range, storm intent telegraphed.');
+   log('☀ Mira steps onto the ford — flank foes for +3, watch ⚠ intent, break the storm plan!');float(6,1,'INTENT -5','#d13a2e');float(3,2,'FLANK +3','#2e8a3a');
  }else if(kind==='play'){ // mid-battle on map 2 banner fight
    startMap(1,false);G.round=4;G.score=640;
    const pos=[[3,2],[2,3],[3,1],[2,5],[4,4]];alive('hero').forEach((u,i)=>{u.x=pos[i][0];u.y=pos[i][1];u.hp=Math.max(12,u.hp-7);});

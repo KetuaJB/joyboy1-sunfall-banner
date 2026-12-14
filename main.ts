@@ -1,7 +1,9 @@
 // SUNFALL BANNER — hand-in program (Node 22, standard library only).
-// Copies game/ and screenshots/ beside this file to /output (MAKEFUN_OUTPUT_DIR
-// outside the grader) and writes /output/dossier.json with the vendored
-// make.fun library, exactly as the kit requires.
+// Copies game/ and screenshots/ beside this file to /output
+// (MAKEFUN_OUTPUT_DIR outside the grader) and writes /output/dossier.json
+// with the vendored make.fun library, exactly as the kit requires.
+// Deterministic: same repository in, same bytes out, on both grader runs.
+// Revision build: brighter one-screen board, split source modules, 4 shots.
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';

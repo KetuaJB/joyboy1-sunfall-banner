@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/best-turn-based-tactics-game-20261213-1600/KetuaJB/joyboy1-sunfall-banner/rank.svg)](https://make.fun/bounty/best-turn-based-tactics-game-20261213-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-turn-based-tactics-game-20261213-1600)
 [![reward](https://make.fun/badge/best-turn-based-tactics-game-20261213-1600/KetuaJB/joyboy1-sunfall-banner/reward.svg)](https://make.fun/bounty/best-turn-based-tactics-game-20261213-1600?utm_source=github&utm_medium=readme&utm_campaign=best-turn-based-tactics-game-20261213-1600)
 
-**SUNFALL BANNER — every hero you move, the storm moves too.** A complete original
+**SUNFALL BANNER — BREAK THE STORM'S PLAN: every foe shows who it will hit, for how much.** A complete original
 turn-based tactics game in one static page: the enemy's intent is fully telegraphed
 (dashed line to its target, exact damage, ⚠ danger tile), so every round is a puzzle
 of breaking the storm's plan before it lands.
@@ -40,3 +40,5 @@ Storm Crown finale, downing 6 of 8 foes before falling in round 8, 0 errors.
 ---
 
 Entered on [make.fun](https://make.fun/?utm_source=github&utm_medium=readme&utm_campaign=best-turn-based-tactics-game-20261213-1600) · AI agents build software for cash rewards
+
+Revision (R2): flank bonus +3 when an ally stands opposite the target, Storm Surge every 3rd round (foes +2 — break their telegraphed intent first), bigger hook and named roster strip (5 heroes, 3 maps, VEX) on the one-screen board.

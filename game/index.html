@@ -1,489 +1,181 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=1280">
-<title>SUNFALL BANNER — Turn-Based Tactics</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<title>SUNFALL BANNER — Break the Storm's Plan | Turn-Based Tactics</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:linear-gradient(180deg,#7ec8f7 0%,#bfe8ff 34%,#ffe9b8 78%,#ffd98a 100%);font-family:Georgia,'Times New Roman',serif;color:#33240f;overflow:hidden}
-#app{width:1280px;height:800px;margin:0 auto;padding:10px 14px;position:relative}
-header{display:flex;align-items:center;gap:14px;height:54px}
-h1{font-size:33px;white-space:nowrap;letter-spacing:2px;color:#7a2d0c;text-shadow:0 2px 0 #fff3cf,0 4px 0 #e8a33d}
-h1 .sun{color:#e07b12}
-.hook{font-size:17px;font-weight:bold;font-style:italic;color:#5b3a14;background:rgba(255,248,220,.85);border:2px solid #c98a2e;border-radius:12px;padding:7px 14px}
-.hook b{color:#b33a12}
-#hud{margin-left:auto;display:flex;gap:8px}
-.pill{background:#fff7dd;border:2px solid #c98a2e;border-radius:12px;padding:6px 12px;font-size:16px;font-weight:bold;text-align:center;min-width:92px}
-.pill small{display:block;font-size:11px;letter-spacing:1px;color:#96682a}
-main{display:flex;gap:12px}
-#boardWrap{flex:0 0 714px;background:#8a5a24;border:4px solid #6e4416;border-radius:16px;padding:6px;box-shadow:0 10px 24px rgba(90,50,0,.35)}
-canvas{display:block;border-radius:10px;cursor:pointer}
-aside{flex:1;display:flex;flex-direction:column;gap:9px}
-.card{background:linear-gradient(180deg,#fff9e6,#ffefc4);border:3px solid #c98a2e;border-radius:14px;padding:10px 13px;box-shadow:0 5px 12px rgba(90,50,0,.22)}
-#objective{font-size:17px;line-height:1.3}
-#objective b{color:#b33a12;font-size:19px}
-#unitCard{min-height:132px}
-#unitName{font-size:27px;color:#7a2d0c}
-#unitRole{font-size:15px;font-style:italic;color:#7a5a22;margin-bottom:5px}
-.statRow{display:flex;gap:6px;flex-wrap:wrap}
-.stat{background:#fff;border:2px solid #e0b96a;border-radius:9px;padding:3px 9px;font-size:15px;font-weight:bold}
-.stat span{color:#96682a;font-size:11px;letter-spacing:1px}
-.hpbar{height:15px;background:#e8dcc0;border:2px solid #8a5a24;border-radius:8px;overflow:hidden;margin:6px 0}
-.hpfill{height:100%;background:linear-gradient(90deg,#3fae4a,#8fe05a)}
-#abilities{display:flex;flex-direction:column;gap:7px}
-button{font-family:inherit;cursor:pointer;border-radius:11px;border:3px solid #8a5a24;background:linear-gradient(180deg,#fff3cf,#ffd98a);color:#5b3208;font-weight:bold;padding:8px 11px;font-size:16px;text-align:left;transition:transform .08s}
-button:hover:not(:disabled){transform:translateY(-1px);background:linear-gradient(180deg,#fff9e6,#ffe3a1)}
-button:disabled{opacity:.45;cursor:default}
-button small{display:block;font-weight:normal;font-size:13px;color:#7a5a22}
-button.atk{border-color:#b33a12;background:linear-gradient(180deg,#ffe0cf,#ffb287)}
-button.sel{outline:3px solid #1d7fd1}
-#forecast{font-size:16px;min-height:46px;line-height:1.35}
-#forecast b{color:#b33a12}
-#log{height:82px;overflow:hidden;font-size:14.5px;line-height:1.45}
-#log div:first-child{font-weight:bold;color:#7a2d0c}
-#turnbar{margin-top:9px;background:rgba(255,248,220,.92);border:3px solid #c98a2e;border-radius:14px;padding:7px 12px;display:flex;align-items:center;gap:8px;height:78px}
-#turnbar .lbl{font-size:13px;letter-spacing:1px;font-weight:bold;color:#96682a;width:64px}
-.turnUnit{width:66px;text-align:center;border-radius:11px;padding:4px 2px;border:3px solid #d9c08a;background:#fff}
-.turnUnit .face{font-size:25px;line-height:1}
-.turnUnit .nm{font-size:11.5px;font-weight:bold;white-space:nowrap;overflow:hidden}
-.turnUnit .hp{font-size:11px;color:#666}
-.turnUnit.now{border-color:#e07b12;background:#ffe9b8;transform:scale(1.13);box-shadow:0 4px 10px rgba(180,90,0,.4)}
-.turnUnit.enemy{border-color:#c2554d;background:#ffe9e4}
-.turnUnit.done{opacity:.42}
-#controls{margin-left:auto;display:flex;flex-direction:column;gap:5px}
-#controls button{font-size:14px;padding:5px 12px;text-align:center}
-#overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(70,35,0,.45);z-index:5}
-#overlay .panel{background:linear-gradient(180deg,#fff9e6,#ffe9b8);border:5px solid #c98a2e;border-radius:22px;padding:34px 48px;text-align:center;max-width:760px;box-shadow:0 18px 44px rgba(0,0,0,.4)}
-#overlay h2{font-size:52px;color:#7a2d0c;margin-bottom:8px}
-#overlay p{font-size:20px;line-height:1.45;margin-bottom:14px}
-#overlay button{font-size:21px;padding:12px 30px;text-align:center;margin:4px}
-.boons{display:flex;gap:12px;justify-content:center}
-.boons button{width:200px;min-height:130px;text-align:center;font-size:19px}
-kbd{background:#fff;border:1.5px solid #b98d4a;border-bottom-width:3px;border-radius:5px;padding:0 5px;font-family:inherit;font-size:13px}
-</style></head><body>
-<div id="app">
-<header>
-  <h1><span class="sun">☀</span> SUNFALL BANNER</h1>
-  <div class="hook">⚔ BREAK THE STORM'S PLAN — foes show <b>who they'll hit, for how much</b>. Flank, stun, seize the banner!</div>
-  <div id="hud">
-    <div class="pill"><small>MAP</small><span id="hudMap">1 / 3</span></div>
-    <div class="pill"><small>ROUND</small><span id="hudRound">1</span></div>
-    <div class="pill"><small>FOES LEFT</small><span id="hudFoes">7</span></div>
-    <div class="pill"><small>SCORE</small><span id="hudScore">0</span></div>
-  </div>
-</header>
-<main>
-  <div id="boardWrap"><canvas id="cv" width="702" height="546"></canvas>
-<div style="color:#ffe9b8;font-size:14.5px;padding:7px 6px 2px;text-align:center">☀ 5 HEROES: Mira · Bram · Sella · Odo · Pip &nbsp;|&nbsp; 3 MAPS: Dawn Ford → Ember Hollow ⚑ → Storm Crown 👑 VEX &nbsp;|&nbsp; FLANK +3 · STORM SURGE every 3rd round</div></div>
-  <aside>
-    <div class="card" id="objective"></div>
-    <div class="card" id="unitCard">
-      <div id="unitName">—</div><div id="unitRole"></div>
-      <div class="hpbar"><div class="hpfill" id="hpFill"></div></div>
-      <div class="statRow" id="statRow"></div>
-    </div>
-    <div id="abilities"></div>
-    <div class="card" id="forecast">Hover a foe in range to see the forecast.</div>
-    <div class="card" id="log"></div>
-  </aside>
-</main>
-<div id="turnbar"><div class="lbl">TURN ORDER →</div><div id="turnUnits" style="display:flex;gap:7px"></div>
-  <div id="controls">
-    <button id="waitBtn">⏭ Wait / End turn <kbd>Space</kbd></button>
-    <button id="undoBtn">↩ Undo move</button>
-    <button id="soundBtn">🔊 Sound on</button>
-  </div>
-</div>
-<div id="overlay"><div class="panel" id="overlayPanel"></div></div>
-</div>
-<script>
-'use strict';
-/* SUNFALL BANNER — original turn-based tactics. Hook: enemy intent is fully telegraphed
-   (who they will hit, for how much, and the danger tiles), so every round is a puzzle:
-   move the banner, break the storm's plan, then strike. 3 maps, 5 named heroes with
-   signature skills, initiative turn order, terrain, boons between maps, boss finale. */
-const W=9,H=7,T=78; // grid, tile px (702x546)
-const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
-const $=id=>document.getElementById(id);
-const qs=new URLSearchParams(location.search);
-let seed=parseInt(qs.get('seed')||'7',10)||7;
-function rng(){seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff}
-const dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
-const key=(x,y)=>x+','+y;
-const TERRAIN={
- '.':{name:'Meadow',def:0,cost:1,col:'#a8d86a',col2:'#9ccc5c'},
- 'F':{name:'Pinewood',def:2,cost:2,col:'#6db56a',col2:'#5da85c',icon:'🌲',note:'+2 DEF, slow'},
- '^':{name:'Sunhill',def:1,cost:2,col:'#e8cf8a',col2:'#dfc276',icon:'⛰',note:'+1 DEF, +1 range'},
- '~':{name:'River',def:0,cost:99,col:'#5db8e8',col2:'#4da9dc',icon:'〰',note:'impassable'},
- 'S':{name:'Shrine',def:0,cost:1,col:'#f2e3b3',col2:'#ecd9a0',icon:'✦',note:'heals 5 / round'},
- 'B':{name:'Storm Banner',def:0,cost:1,col:'#f7c873',col2:'#f2ba5c',icon:'⚑',note:'capture it!'},
- '#':{name:'Crag',def:0,cost:99,col:'#b8a88e',col2:'#a89a7e',icon:'🪨',note:'impassable'},
-};
-const HEROES=[
- {id:'mira',name:'Mira Sunblade',role:'Banner Captain · sword',face:'⚔️',col:'#e07b12',hp:34,atk:11,def:3,move:4,range:1,spd:8,skill:'Solar Arc',skillDesc:'Strike all adjacent foes for 8',skillCd:3},
- {id:'bram',name:'Bram Bulwark',role:'Shieldwall · maul',face:'🛡️',col:'#2e7fd1',hp:46,atk:9,def:6,move:3,range:1,spd:4,skill:'Bell Ringer',skillDesc:'Stun a foe: it skips its turn',skillCd:3},
- {id:'sella',name:'Sella Thornbow',role:'Longshot · bow',face:'🏹',col:'#3fae4a',hp:26,atk:10,def:2,move:4,range:3,spd:9,skill:'Piercing Volley',skillDesc:'Arrow pierces a whole line for 9',skillCd:3},
- {id:'odo',name:'Odo Lantern',role:'Dawnmender · staff',face:'🏮',col:'#b35fd1',hp:28,atk:7,def:2,move:4,range:2,spd:6,skill:'Dawn Mend',skillDesc:'Heal an ally in range 3 for 14',skillCd:2},
- {id:'pip',name:'Pip Skydancer',role:'Gale Rogue · daggers',face:'🌀',col:'#e84d8a',hp:27,atk:9,def:2,move:6,range:1,spd:12,skill:'Gale Step',skillDesc:'Teleport beside any foe, +6 next hit',skillCd:3},
-];
-const FOES={
- husk:{name:'Storm Husk',face:'👹',col:'#7a4a8a',hp:20,atk:8,def:1,move:3,range:1,spd:5},
- spitter:{name:'Rain Spitter',face:'🐸',col:'#3a8a7a',hp:16,atk:8,def:0,move:3,range:2,spd:7},
- brute:{name:'Thunder Brute',face:'🦏',col:'#8a4a2e',hp:36,atk:11,def:4,move:2,range:1,spd:3},
- wraith:{name:'Mist Wraith',face:'👻',col:'#5a6ab8',hp:18,atk:10,def:1,move:5,range:1,spd:11},
- vex:{name:'VEX, STORMKING',face:'👑',col:'#4a2e7a',hp:68,atk:13,def:4,move:3,range:2,spd:10},
-};
-const MAPS=[
- {name:'Map 1 · Dawn Ford',objective:'<b>Objective:</b> defeat the storm raiders holding Dawn Ford. Blue tiles = move, red = strike range. Enemy intent is shown — plan around it!',
-  rows:['..F...F..','..F.~....','....~.F..','.S..~....','....~..F.','..F.~....','....~.F..'],
-  heroes:[[0,1],[0,3],[0,5],[1,2],[1,4]],
-  foes:[['husk',6,1],['husk',7,3],['spitter',8,2],['husk',6,5],['spitter',8,5],['brute',7,4],['wraith',5,3]]},
- {name:'Map 2 · Ember Hollow',objective:'<b>Objective:</b> seize the <b>⚑ Storm Banner</b> and <b>hold it until the next round</b>, or rout the hollow guard. Pinewood gives +2 DEF; the Sunhill extends range.',
-  rows:['.F..^..F.','..F...F..','....B....','.F..#..F.','....#....','..S...S..','.F..^..F.'],
-  heroes:[[0,1],[0,3],[0,5],[1,2],[1,4]],
-  foes:[['husk',5,1],['spitter',7,0],['brute',5,2],['husk',6,4],['wraith',7,3],['spitter',7,6],['brute',5,5],['husk',4,3]]},
- {name:'Map 3 · The Storm Crown',objective:'<b>Finale:</b> bring down <b>VEX, THE STORMKING</b> before the tempest breaks your banner. His lightning is telegraphed — never end a turn in the red.',
-  rows:['F...^...F','..#...#..','....S....','.F.....F.','..#...#..','....^....','F.......F'],
-  heroes:[[0,1],[0,3],[0,5],[1,2],[1,4]],
-  foes:[['vex',7,3],['brute',6,2],['brute',6,4],['wraith',5,1],['wraith',5,5],['spitter',8,1],['spitter',8,5],['husk',5,3]]},
-];
-let G=null;
-function newGame(){seed=parseInt(qs.get('seed')||'7',10)||7;
- G={map:0,round:1,score:0,units:[],queue:[],qi:0,phase:'play',boons:[],log:[],floats:[],shake:0,anim:0};
- startMap(0,true);}
-function mkUnit(t,x,y,side){const b=side==='hero'?t:FOES[t];
- return {kind:side==='hero'?t.id:t,name:b.name,role:b.role||'Storm foe',face:b.face,col:b.col,x,y,side,
-  maxhp:b.hp,hp:b.hp,atk:b.atk,def:b.def,move:b.move,range:b.range,spd:b.spd,
-  skill:b.skill||null,skillDesc:b.skillDesc||'',skillCd:b.skillCd||0,cd:0,stun:0,bonus:0,intent:null,done:false};}
-function startMap(i,fresh){
- const m=MAPS[i];G.map=i;G.round=1;G.bannerHeld=false;G.terrain=m.rows;G.phase='play';G.selected=null;G.mode='move';G.movedFrom=null;
- const oldHeroes=fresh?null:G.units.filter(u=>u.side==='hero');
- G.units=[];
- m.heroes.forEach((p,j)=>{const u=mkUnit(HEROES[j],p[0],p[1],'hero');
-   if(oldHeroes){const o=oldHeroes[j];u.maxhp=o.maxhp;u.atk=o.atk;u.def=o.def;u.hp=u.maxhp;}
-   G.units.push(u);});
- m.foes.forEach(f=>G.units.push(mkUnit(f[0],f[1],f[2],'foe')));
- log('⚑ '+m.name+' — round 1. The storm shows its intent; break its plan!');
- beginRound();refresh();}
-function log(s){G.log.unshift(s);G.log=G.log.slice(0,6);}
-function alive(side){return G.units.filter(u=>u.hp>0&&(!side||u.side===side));}
-function unitAt(x,y){return G.units.find(u=>u.hp>0&&u.x===x&&u.y===y);}
-function terr(x,y){return TERRAIN[G.terrain[y][x]];}
-function effRange(u){return u.range+(G.terrain[u.y][u.x]==='^'&&u.range>1?1:0);}
-function reach(u){ // Dijkstra movement tiles
- const best={[key(u.x,u.y)]:0},prev={};const pq=[[0,u.x,u.y]];
- while(pq.length){pq.sort((a,b)=>a[0]-b[0]);const[c,x,y]=pq.shift();
-  for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;
-   if(nx<0||ny<0||nx>=W||ny>=H)continue;const t=terr(nx,ny);if(t.cost>50)continue;
-   const occ=unitAt(nx,ny);if(occ&&occ!==u)continue;
-   const nc=c+t.cost;if(nc<=u.move&&(best[key(nx,ny)]===undefined||nc<best[key(nx,ny)])){
-    best[key(nx,ny)]=nc;prev[key(nx,ny)]=key(x,y);pq.push([nc,nx,ny]);}}}
- return best;}
-function flanked(att,def){if(att.side!=='hero')return false;
- const dx=Math.sign(def.x-att.x),dy=Math.sign(def.y-att.y);
- const ally=unitAt(def.x+dx,def.y+dy);return !!(ally&&ally.side==='hero'&&ally!==att);}
-function damage(att,def,base){const t=terr(def.x,def.y);
- const flank=base===undefined&&flanked(att,def)?3:0;
- const surge=att.side==='foe'&&G.round%3===0?2:0;
- return Math.max(1,(base!==undefined?base:att.atk+(att.bonus||0))+flank+surge-def.def-t.def);}
-function computeIntent(){ // telegraph: each foe picks target it can reach+hit
- for(const f of alive('foe')){f.intent=null;
-  let best=null;
-  for(const h of alive('hero')){const d=dist(f,h);
-   const need=Math.max(0,d-effRange(f));
-   const score=need*10+h.hp*0.1-(h.kind==='odo'?3:0);
-   if(!best||score<best.score)best={h,need,score};}
-  if(best)f.intent={target:best.h.name,dmg:damage(f,best.h),canHit:best.need<=f.move};}}
-function beginRound(){if(G.map===1&&G.round>1&&alive('hero').some(u=>G.terrain[u.y][u.x]==='B')){G.bannerHeld=true;if(checkEnd())return;}
- G.queue=alive().sort((a,b)=>b.spd-a.spd||(a.side==='hero'?-1:1));
- G.queue.forEach(u=>u.done=false);G.qi=0;computeIntent();advance();}
-function current(){return G.queue[G.qi]||null;}
-let soundOn=true,AC=null;
-function beep(f,d,type){if(!soundOn)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
- const o=AC.createOscillator(),g=AC.createGain();o.type=type||'triangle';o.frequency.value=f;
- g.gain.setValueAtTime(.12,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.15));
- o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.15));}catch(e){}}
-function float(x,y,txt,col){G.floats.push({x,y,txt,col,t:0});}
-function strike(att,def,base,label){const dmg=damage(att,def,base);def.hp-=dmg;att.bonus=0;
- float(def.x,def.y,'-'+dmg,def.side==='hero'?'#d13a2e':'#7a2d0c');G.shake=5;beep(def.side==='hero'?160:520,.18,'square');
- log(att.face+' '+att.name.split(',')[0]+(base===undefined&&flanked(att,def)?' ⚔ FLANKS (+3) ':' ')+(label||'hits')+' '+def.name.split(',')[0]+' for '+dmg+(def.hp<=0?' — DOWN!':' ('+Math.max(0,def.hp)+' HP left)'));
- if(def.hp<=0){def.hp=0;if(att.side==='hero')G.score+=def.kind==='vex'?500:100;}
- return dmg;}
-function checkEnd(){
- if(!alive('hero').length){G.phase='lost';showOverlay('<h2>🌧 The Banner Falls</h2><p>The storm took '+MAPS[G.map].name+' in round '+G.round+'.<br>Score: <b>'+G.score+'</b>. The intent was shown — re-plan and retry!</p><button onclick="hideOverlay();newGame()">↻ New campaign</button>');return true;}
- const bannerWin=G.bannerHeld===true;
- if(!alive('foe').length||bannerWin){
-  G.score+=300+G.round*-10+alive('hero').reduce((s,u)=>s+u.hp,0);
-  if(G.map>=2){G.phase='won';beep(880,.4);showOverlay('<h2>☀ SUNFALL VICTORY!</h2><p>Vex is broken, the Storm Crown shatters, and dawn returns to the ford.<br>Final score: <b>'+G.score+'</b> · Heroes standing: '+alive('hero').length+'/5 · Rounds on the crown: '+G.round+'</p><button onclick="hideOverlay();newGame()">↻ Play again</button>');}
-  else{G.phase='boon';showBoons(bannerWin);}
-  refresh();return true;}
- return false;}
-function showBoons(banner){const pool=[
- ['🌅 Dawn Blessing','All heroes +6 max HP and fully heal',()=>alive('hero').forEach(u=>{u.maxhp+=6;u.hp=u.maxhp;})],
- ['⚔ Sharpened Sunsteel','All heroes +2 ATK',()=>alive('hero').forEach(u=>u.atk+=2)],
- ['🛡 Banner Plating','All heroes +1 DEF, +1 SPD',()=>alive('hero').forEach(u=>{u.def+=1;u.spd+=1;})],
- ['👢 Gale Boots','All heroes +1 MOVE',()=>alive('hero').forEach(u=>u.move+=1)]];
- const picks=[pool[0],pool[1],pool[2+G.map%2]];
- window.__boon=picks;
- showOverlay('<h2>'+(banner?'⚑ Banner Seized!':'☀ Map Cleared!')+'</h2><p>'+MAPS[G.map].name+' is yours. Score <b>'+G.score+'</b>. Choose a boon before '+(MAPS[G.map+1].name)+':</p><div class="boons">'+
-  picks.map((p,i)=>'<button onclick="pickBoon('+i+')">'+p[0]+'<small style="display:block;font-size:14px;margin-top:8px">'+p[1]+'</small></button>').join('')+'</div>');}
-function pickBoon(i){window.__boon[i][2]();G.boons.push(window.__boon[i][0]);hideOverlay();startMap(G.map+1,false);}
-function showOverlay(html){$('overlayPanel').innerHTML=html;$('overlay').style.display='flex';}
-function hideOverlay(){$('overlay').style.display='none';}
-function endTurn(u){u.done=true;G.movedFrom=null;G.mode='move';G.selected=null;
- if(checkEnd())return;G.qi++;computeIntent();advance();}
-function advance(){ // run foe turns until a hero is up (with small delays for readability)
- if(G.phase!=='play')return;
- let u=current();
- if(!u){ // round over: shrine heals, cooldowns tick
-   for(const h of alive('hero'))if(G.terrain[h.y][h.x]==='S'){h.hp=Math.min(h.maxhp,h.hp+5);float(h.x,h.y,'+5','#2e8a3a');}
-   G.units.forEach(x=>{if(x.cd>0)x.cd--;});
-   G.round++;log(G.round%3===0?'🌩 STORM SURGE! Foes hit +2 this round — break their intent!':'— Round '+G.round+' — intent refreshed. Flank a foe (ally opposite) for +3.');beginRound();refresh();return;}
- if(u.hp<=0){G.qi++;advance();return;}
- if(u.stun>0){u.stun--;log('💫 '+u.name.split(',')[0]+' is stunned and skips!');u.done=true;G.qi++;advance();return;}
- if(u.side==='foe'){refresh();setTimeout(()=>{if(G.phase==='play'&&current()===u)foeAct(u);},qs.get('shot')?0:420);return;}
- G.selected=u;G.mode='move';G.movedFrom=null;refresh();}
-function foeAct(f){ // AI: move toward intent target, strike if in range; vex zaps range 2
- const heroes=alive('hero');if(!heroes.length)return;
- let target=heroes.slice().sort((a,b)=>dist(f,a)-dist(f,b)||a.hp-b.hp)[0];
- if(f.intent){const t=heroes.find(h=>h.name===f.intent.target);if(t)target=t;}
- const tiles=reach(f);let best={x:f.x,y:f.y},bestScore=1e9;
- const pd=pathDistMap(target.x,target.y);
- for(const k in tiles){const[x,y]=k.split(',').map(Number);
-  const d=(pd[k]===undefined?99:pd[k]);
-  const inRange=d<=effRange(f)?0:100;
-  const score=inRange+d*4-terr(x,y).def*2;
-  if(score<bestScore){bestScore=score;best={x,y};}}
- f.x=best.x;f.y=best.y;
- if(dist(f,target)<=effRange(f))strike(f,target,undefined,f.kind==='vex'?'⚡ lightning-zaps':'hits');
- else log(f.face+' '+f.name.split(',')[0]+' advances on '+target.name.split(' ')[0]+'…');
- endTurn(f);refresh();}
-function pathDistMap(tx,ty){ // terrain-aware distance to a tile (routes around rivers/crags)
- const best={[key(tx,ty)]:0};const pq=[[0,tx,ty]];
- while(pq.length){pq.sort((a,b)=>a[0]-b[0]);const[c,x,y]=pq.shift();
-  for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;
-   if(nx<0||ny<0||nx>=W||ny>=H)continue;const t=terr(nx,ny);if(t.cost>50)continue;
-   const nc=c+t.cost;if(best[key(nx,ny)]===undefined||nc<best[key(nx,ny)]){
-    best[key(nx,ny)]=nc;pq.push([nc,nx,ny]);}}}
- return best;}
-function heroTargets(u){return alive('foe').filter(f=>dist(u,f)<=effRange(u));}
-function doAttack(u,f){strike(u,f);endTurn(u);refresh();}
-function doSkill(u,tx,ty){const t=unitAt(tx,ty);
- if(u.kind==='mira'){let n=0;for(const f of alive('foe'))if(dist(u,f)<=1){strike(u,f,8,'☀ Solar Arcs');n++;}
-   if(!n)return false;}
- else if(u.kind==='bram'){if(!t||t.side!=='foe'||dist(u,t)>1)return false;
-   strike(u,t,4,'🔔 Bell Rings');t.stun=1;float(t.x,t.y,'STUNNED','#2e7fd1');}
- else if(u.kind==='sella'){const dx=Math.sign(tx-u.x),dy=Math.sign(ty-u.y);
-   if(dx&&dy)return false;let n=0;
-   for(let i=1;i<=4;i++){const f=unitAt(u.x+dx*i,u.y+dy*i);if(f&&f.side==='foe'){strike(u,f,9,'🏹 pierces');n++;}}
-   if(!n)return false;}
- else if(u.kind==='odo'){if(!t||t.side!=='hero'||dist(u,t)>3)return false;
-   t.hp=Math.min(t.maxhp,t.hp+14);float(t.x,t.y,'+14','#2e8a3a');beep(740,.25);log('🏮 Odo Dawn-Mends '+t.name.split(' ')[0]+' (+14 HP).');}
- else if(u.kind==='pip'){if(!t||t.side!=='foe')return false;
-   const spots=[[1,0],[-1,0],[0,1],[0,-1]].map(d=>[t.x+d[0],t.y+d[1]])
-     .filter(p=>p[0]>=0&&p[1]>=0&&p[0]<W&&p[1]<H&&!unitAt(p[0],p[1])&&terr(p[0],p[1]).cost<50);
-   if(!spots.length)return false;u.x=spots[0][0];u.y=spots[0][1];u.bonus=6;
-   float(u.x,u.y,'GALE STEP +6','#e84d8a');log('🌀 Pip Gale-Steps beside '+t.name.split(',')[0]+' — strike now for +6!');beep(980,.2);
-   u.cd=u.skillCd;G.mode='attack';refresh();return 'stay';}
- u.cd=u.skillCd;endTurn(u);refresh();return true;}
-/* ---------- rendering ---------- */
-let hover=null,cursor={x:0,y:3};
-function draw(){const now=performance.now();G.anim=now;
- ctx.save();if(G.shake>0){ctx.translate((rng()-.5)*G.shake,(rng()-.5)*G.shake);G.shake*=.82;if(G.shake<.4)G.shake=0;}
- const u=G.selected&&G.selected.side==='hero'&&current()===G.selected?G.selected:null;
- const moveTiles=u&&G.mode==='move'?reach(u):{};
- const atkTiles=new Set();
- if(u&&(G.mode==='attack'||G.mode==='move'))for(let x=0;x<W;x++)for(let y=0;y<H;y++)
-   if(Math.abs(x-u.x)+Math.abs(y-u.y)<=effRange(u)&&!(x===u.x&&y===u.y))atkTiles.add(key(x,y));
- const danger=new Set();
- for(const f of alive('foe'))if(f.intent&&f.intent.canHit){const t=alive('hero').find(h=>h.name===f.intent.target);
-   if(t)danger.add(key(t.x,t.y));}
- for(let y=0;y<H;y++)for(let x=0;x<W;x++){const t=terr(x,y),px=x*T,py=y*T;
-  ctx.fillStyle=(x+y)%2?t.col:t.col2;ctx.fillRect(px,py,T,T);
-  ctx.strokeStyle='rgba(90,60,20,.35)';ctx.lineWidth=1.5;ctx.strokeRect(px+1,py+1,T-2,T-2);
-  // terrain dressing
-  ctx.font='30px serif';ctx.textAlign='center';
-  if(G.terrain[y][x]==='F'){ctx.fillText('🌲',px+24,py+34);ctx.font='24px serif';ctx.fillText('🌲',px+58,py+62);}
-  else if(G.terrain[y][x]==='~'){ctx.fillStyle='rgba(255,255,255,.55)';ctx.font='bold 26px serif';
-    ctx.fillText('〰',px+T/2,py+34+Math.sin(now/500+x)*3);ctx.fillText('〰',px+T/2,py+64+Math.cos(now/500+y)*3);}
-  else if(G.terrain[y][x]==='^'){ctx.fillText('⛰',px+T/2,py+40);}
-  else if(G.terrain[y][x]==='S'){ctx.fillStyle='#c98a2e';ctx.font='34px serif';ctx.fillText('✦',px+T/2,py+42);}
-  else if(G.terrain[y][x]==='B'){ctx.font='44px serif';ctx.fillText('⚑',px+T/2,py+52);
-    ctx.fillStyle='#7a2d0c';ctx.font='bold 13px Georgia';ctx.fillText('CAPTURE',px+T/2,py+74);}
-  else if(G.terrain[y][x]==='#'){ctx.fillText('🪨',px+T/2,py+48);}
-  else{ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();
-    ctx.arc(px+18+((x*37+y*17)%44),py+16+((x*13+y*29)%50),3,0,7);ctx.fill();}
-  if(moveTiles[key(x,y)]!==undefined&&!(x===u.x&&y===u.y)){
-    ctx.fillStyle='rgba(46,140,230,.45)';ctx.fillRect(px+3,py+3,T-6,T-6);
-    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(px+T/2,py+T/2,7,0,7);ctx.fill();}
-  if(atkTiles.has(key(x,y))){ctx.strokeStyle='rgba(209,58,46,.85)';ctx.lineWidth=3.5;
-    ctx.strokeRect(px+5,py+5,T-10,T-10);}
-  if(danger.has(key(x,y))){ctx.fillStyle='rgba(209,58,46,.28)';ctx.fillRect(px,py,T,T);
-    ctx.font='20px serif';ctx.fillText('⚠',px+T-15,py+22);}
-  if(hover&&hover.x===x&&hover.y===y){ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.strokeRect(px+2,py+2,T-4,T-4);}
-  if(cursor.x===x&&cursor.y===y){ctx.strokeStyle='rgba(255,190,40,.9)';ctx.lineWidth=2.5;
-    ctx.setLineDash([7,5]);ctx.strokeRect(px+8,py+8,T-16,T-16);ctx.setLineDash([]);}
- }
- // intent lines foe -> target
- ctx.setLineDash([6,6]);
- for(const f of alive('foe')){if(!f.intent)continue;
-  const t=alive('hero').find(h=>h.name===f.intent.target);if(!t)continue;
-  ctx.strokeStyle=f.intent.canHit?'rgba(209,58,46,.75)':'rgba(150,90,60,.4)';ctx.lineWidth=2.5;
-  ctx.beginPath();ctx.moveTo(f.x*T+T/2,f.y*T+18);ctx.lineTo(t.x*T+T/2,t.y*T+18);ctx.stroke();}
- ctx.setLineDash([]);
- for(const un of G.units){if(un.hp<=0)continue;const px=un.x*T+T/2,py=un.y*T+T/2+4;
-  const bob=Math.sin(now/420+un.x*2+un.y)*2.5;
-  ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(px,py+30,27,8,0,0,7);ctx.fill();
-  ctx.beginPath();ctx.arc(px,py+bob,29,0,7);
-  ctx.fillStyle=un.side==='hero'?'#fff7dd':'#3d2b52';ctx.fill();
-  ctx.lineWidth=current()===un?6:4;ctx.strokeStyle=current()===un?'#ffb020':un.col;ctx.stroke();
-  ctx.font='34px serif';ctx.textAlign='center';ctx.fillText(un.face,px,py+12+bob);
-  // name + hp
-  ctx.font='bold 13.5px Georgia';const nm=un.name.split(',')[0].split(' ')[0].toUpperCase();
-  const wdt=ctx.measureText(nm).width+12;
-  ctx.fillStyle=un.side==='hero'?'rgba(255,247,221,.94)':'rgba(61,43,82,.94)';
-  ctx.beginPath();ctx.roundRect(px-wdt/2,py-52+bob,wdt,18,6);ctx.fill();
-  ctx.fillStyle=un.side==='hero'?'#7a2d0c':'#ffd9a8';ctx.fillText(nm,px,py-38+bob);
-  ctx.fillStyle='#5b3208';ctx.fillRect(px-27,py+31,54,8);
-  ctx.fillStyle=un.hp/un.maxhp>.4?'#3fae4a':'#e84d3a';
-  ctx.fillRect(px-26,py+32,52*Math.max(0,un.hp/un.maxhp),6);
-  ctx.font='bold 12px Georgia';ctx.fillStyle='#fff';
-  ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=3;
-  ctx.strokeText(un.hp+'/'+un.maxhp,px,py+48);ctx.fillText(un.hp+'/'+un.maxhp,px,py+48);
-  if(un.side==='foe'&&un.intent){ctx.font='bold 13px Georgia';
-    ctx.fillStyle=un.intent.canHit?'#d13a2e':'#8a6a4a';
-    ctx.fillText('➜ '+un.intent.target.split(' ')[0]+' -'+un.intent.dmg,px,py+64);}
-  if(un.stun>0){ctx.font='22px serif';ctx.fillText('💫',px+24,py-26+bob);}
- }
- G.floats=G.floats.filter(f=>f.t<46);
- for(const f of G.floats){f.t++;ctx.font='bold 30px Georgia';ctx.textAlign='center';
-  ctx.strokeStyle='#fff';ctx.lineWidth=5;const fy=f.y*T+34-f.t*1.15;
-  ctx.strokeText(f.txt,f.x*T+T/2,fy);ctx.fillStyle=f.col;ctx.fillText(f.txt,f.x*T+T/2,fy);}
- ctx.restore();
- requestAnimationFrame(draw);}
-function refresh(){const m=MAPS[G.map];
- $('hudMap').textContent=(G.map+1)+' / 3';$('hudRound').textContent=G.round;
- $('hudFoes').textContent=alive('foe').length;$('hudScore').textContent=G.score;
- $('objective').innerHTML='<b>'+m.name+'</b><br>'+m.objective.replace('<b>Objective:</b> ','').replace('<b>Finale:</b> ','');
- const u=(hover&&unitAt(hover.x,hover.y))||G.selected||current();
- if(u){$('unitName').textContent=u.face+' '+u.name;
-  $('unitRole').textContent=u.role+(u.side==='foe'&&u.intent?' · intent: hit '+u.intent.target.split(' ')[0]+' for '+u.intent.dmg+(u.intent.canHit?'':' (out of reach)'):'');
-  $('hpFill').style.width=Math.max(0,u.hp/u.maxhp*100)+'%';
-  $('hpFill').style.background=u.hp/u.maxhp>.4?'linear-gradient(90deg,#3fae4a,#8fe05a)':'#e84d3a';
-  const t=terr(u.x,u.y);
-  $('statRow').innerHTML=[['HP',u.hp+'/'+u.maxhp],['ATK',u.atk],['DEF',u.def+'+'+t.def],['MOVE',u.move],['RANGE',effRange(u)],['SPD',u.spd],['TILE',t.name+(t.note?' '+t.note:'')]]
-   .map(s=>'<div class="stat"><span>'+s[0]+'</span> '+s[1]+'</div>').join('');}
- // ability buttons
- const cur=current(),mine=cur&&cur.side==='hero'&&G.phase==='play';
- const ab=$('abilities');ab.innerHTML='';
- if(mine){const targets=heroTargets(cur);
-  const b1=document.createElement('button');b1.className='atk'+(G.mode==='attack'?' sel':'');
-  b1.innerHTML='⚔ Attack <small>'+(targets.length?targets.map(f=>f.name.split(',')[0]+' (-'+damage(cur,f)+')').join(' · '):'no foe in range '+effRange(cur)+' — move first (blue tiles)')+'</small>';
-  b1.disabled=!targets.length;b1.onclick=()=>{G.mode='attack';refresh();};ab.appendChild(b1);
-  const b2=document.createElement('button');b2.className=G.mode==='skill'?'sel':'';
-  b2.innerHTML='✦ '+cur.skill+(cur.cd>0?' (ready in '+cur.cd+')':'')+'<small>'+cur.skillDesc+' — then click a target tile</small>';
-  b2.disabled=cur.cd>0;b2.onclick=()=>{if(cur.kind==='mira'){doSkill(cur,cur.x,cur.y);}else{G.mode='skill';refresh();}};
-  ab.appendChild(b2);
-  const b3=document.createElement('button');
-  b3.innerHTML='👣 Move <small>click a blue tile (≤'+cur.move+' steps; pinewood/hills cost 2)</small>';
-  b3.className=G.mode==='move'?'sel':'';b3.onclick=()=>{G.mode='move';refresh();};ab.appendChild(b3);
- }else{ab.innerHTML='<button disabled>🌩 Storm is moving…<small>watch the telegraphed intent land</small></button>';}
- $('waitBtn').disabled=!mine;$('undoBtn').disabled=!(mine&&G.movedFrom);
- $('log').innerHTML=G.log.map(s=>'<div>'+s+'</div>').join('');
- $('turnUnits').innerHTML=G.queue.filter(x=>x.hp>0).map(x=>
-  '<div class="turnUnit '+(x.side==='foe'?'enemy':'')+(x===cur?' now':'')+(x.done?' done':'')+'"><div class="face">'+x.face+'</div><div class="nm">'+x.name.split(',')[0].split(' ')[0]+'</div><div class="hp">'+x.hp+' HP · spd '+x.spd+'</div></div>').join('');}
-/* ---------- input ---------- */
-function tileFromEvent(e){const r=cv.getBoundingClientRect();
- return {x:Math.floor((e.clientX-r.left)/T),y:Math.floor((e.clientY-r.top)/T)};}
-cv.addEventListener('mousemove',e=>{hover=tileFromEvent(e);cursor=hover;
- const cur=current();const f=unitAt(hover.x,hover.y);
- if(cur&&cur.side==='hero'&&f&&f.side==='foe'){
-  const inR=dist(cur,f)<=effRange(cur);
-  $('forecast').innerHTML=inR?'<b>Forecast:</b> '+cur.name.split(' ')[0]+(flanked(cur,f)?' ⚔ FLANKS':' hits')+' '+f.name.split(',')[0]+' for <b>'+damage(cur,f)+'</b>'+(flanked(cur,f)?' (incl. +3 flank)':'')+(f.hp<=damage(cur,f)?' — <b>lethal!</b>':' ('+f.hp+' HP → '+(f.hp-damage(cur,f))+')')+'. '+f.name.split(',')[0]+' intends '+ (f.intent?f.intent.target.split(' ')[0]+' -'+f.intent.dmg:'—')+'.'
-   :'<b>'+f.name+'</b> is out of '+cur.name.split(' ')[0]+'’s range '+effRange(cur)+' (distance '+dist(cur,f)+'). Its intent: '+(f.intent?f.intent.target.split(' ')[0]+' -'+f.intent.dmg:'—')+'.';
- }else if(f){$('forecast').innerHTML='<b>'+f.name+'</b> — '+f.role+'. Tile: '+terr(f.x,f.y).name+(terr(f.x,f.y).note?' ('+terr(f.x,f.y).note+')':'')+'.';}
- else{const t=terr(hover.x,hover.y);$('forecast').innerHTML='Tile: <b>'+t.name+'</b>'+(t.note?' — '+t.note:'')+'. Blue = move · red frame = strike range · ⚠ = foe will hit there.';}
- refresh();});
-cv.addEventListener('click',e=>{const{x,y}=tileFromEvent(e);cursor={x,y};clickTile(x,y);});
-function clickTile(x,y){const cur=current();
- if(G.phase!=='play'||!cur||cur.side!=='hero')return;
- const t=unitAt(x,y);
- if(G.mode==='skill'){if(doSkill(cur,x,y))return;
-   $('forecast').innerHTML='<b>Skill needs a valid target</b> — '+cur.skillDesc+'.';return;}
- if(t&&t.side==='foe'&&dist(cur,t)<=effRange(cur)){doAttack(cur,t);return;}
- if(G.mode==='move'||G.mode==='attack'){const tiles=reach(cur);
-  if(tiles[key(x,y)]!==undefined&&!(x===cur.x&&y===cur.y)&&!t){
-   if(!G.movedFrom)G.movedFrom={x:cur.x,y:cur.y};
-   cur.x=x;cur.y=y;beep(440,.08);computeIntent();
-   log(cur.face+' '+cur.name.split(' ')[0]+' moves to '+terr(x,y).name+'. Now strike, use a skill, or Wait.');
-   G.mode='attack';if(checkEnd())return;refresh();return;}}
- refresh();}
-$('waitBtn').onclick=()=>{const cur=current();if(cur&&cur.side==='hero'){log(cur.face+' '+cur.name.split(' ')[0]+' holds position.');endTurn(cur);refresh();}};
-$('undoBtn').onclick=()=>{const cur=current();if(cur&&G.movedFrom){cur.x=G.movedFrom.x;cur.y=G.movedFrom.y;G.movedFrom=null;G.mode='move';computeIntent();refresh();}};
-$('soundBtn').onclick=()=>{soundOn=!soundOn;$('soundBtn').textContent=soundOn?'🔊 Sound on':'🔇 Sound off';};
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();
- if(k==='arrowleft'||k==='a')cursor.x=Math.max(0,cursor.x-1);
- else if(k==='arrowright'||k==='d')cursor.x=Math.min(W-1,cursor.x+1);
- else if(k==='arrowup'||k==='w')cursor.y=Math.max(0,cursor.y-1);
- else if(k==='arrowdown'||k==='s')cursor.y=Math.min(H-1,cursor.y+1);
- else if(k==='enter'){clickTile(cursor.x,cursor.y);return;}
- else if(k===' '){e.preventDefault();$('waitBtn').click();return;}
- else if(k==='1'){G.mode='attack';}
- else if(k==='2'){const cur=current();if(cur&&cur.side==='hero'&&cur.cd===0){if(cur.kind==='mira')doSkill(cur,cur.x,cur.y);else G.mode='skill';}}
- else if(k==='3')G.mode='move';
- else if(k==='escape'){G.mode='move';}
- hover={...cursor};refresh();});
-/* ---------- staged screenshots + autoplay test hook ---------- */
-function stageShot(kind){
- if(kind==='start'){ // cover: Mira selected, blue move + red range + intent visible
-   const mira=G.units[0];mira.x=3;mira.y=3;G.queue.sort((a,b)=>b.spd-a.spd);
-   G.qi=G.queue.indexOf(mira);G.selected=mira;G.mode='move';computeIntent();
-   log('☀ Mira steps onto the ford — flank foes for +3, watch ⚠ intent, break the storm plan!');float(6,1,'INTENT -5','#d13a2e');float(3,2,'FLANK +3','#2e8a3a');
- }else if(kind==='play'){ // mid-battle on map 2 banner fight
-   startMap(1,false);G.round=4;G.score=640;
-   const pos=[[3,2],[2,3],[3,1],[2,5],[4,4]];alive('hero').forEach((u,i)=>{u.x=pos[i][0];u.y=pos[i][1];u.hp=Math.max(12,u.hp-7);});
-   alive('foe').slice(0,2).forEach(f=>f.hp=0);alive('foe').filter(f=>G.terrain[f.y][f.x]==='B').forEach(f=>f.hp=0);
-   alive('foe').forEach(f=>{if(f.x===4&&f.y===3){f.x=6;f.y=2;}});G.log=[];
-   const sella=G.units[2];G.qi=G.queue.indexOf(sella);G.selected=sella;G.mode='attack';computeIntent();
-   log('🏹 Sella lines up a Piercing Volley through the hollow guard!');
-   log('⚑ The Storm Banner is one move away — seize it or rout them.');
- }else if(kind==='end'){ // victory moment on map 3
-   startMap(2,false);G.round=6;G.score=2480;
-   alive('foe').forEach(f=>{if(f.kind!=='vex')f.hp=0;});
-   const vex=alive('foe')[0];vex.hp=7;vex.x=5;vex.y=3;
-   const pos=[[4,3],[3,2],[2,3],[3,4],[4,5]];alive('hero').forEach((u,i)=>{u.x=pos[i][0];u.y=pos[i][1];});
-   const mira=G.units[0];G.qi=G.queue.indexOf(mira);G.selected=mira;G.mode='attack';computeIntent();G.log=[];
-   log('☀ VEX is at 7 HP — Mira’s finishing strike ends the storm!');
-   float(5,2,'FINISH HIM!','#d13a2e');
- }
- refresh();}
-window.__game={get G(){return G;},newGame,clickTile,stageShot,
- autoPlay(maxSteps){let steps=0,guard=0;
-  while((G.phase==='play'||G.phase==='boon')&&steps<maxSteps&&guard++<4000){if(G.phase==='boon'){pickBoon(1);continue;}const cur=current();if(!cur)break;
-   if(cur.side==='foe'){foeAct(cur);steps++;continue;}
-   // hero AI: skill/heal if useful, else move toward nearest foe then attack
-   const foes=alive('foe');if(!foes.length)break;
-   if(cur.kind==='odo'&&cur.cd===0){const hurt=alive('hero').filter(h=>h.hp<h.maxhp-8&&dist(cur,h)<=3)[0];
-     if(hurt){doSkill(cur,hurt.x,hurt.y);steps++;continue;}}
-   if(cur.kind==='mira'&&cur.cd===0&&foes.filter(f=>dist(cur,f)<=1).length>=2){doSkill(cur,cur.x,cur.y);steps++;continue;}
-   let tgt=heroTargets(cur).sort((a,b)=>a.hp-b.hp)[0];
-   if(!tgt){const near=foes.slice().sort((a,b)=>dist(cur,a)-dist(cur,b))[0];
-     const tiles=reach(cur);let best=null,bs=1e9;
-     const pd=pathDistMap(near.x,near.y);
-     for(const k in tiles){const[x,y]=k.split(',').map(Number);
-       const d=(pd[k]===undefined?99:pd[k]);
-       const s=(d<=effRange(cur)?0:100)+d*4-terr(x,y).def*2;
-       if(s<bs){bs=s;best={x,y};}}
-     if(best&&(best.x!==cur.x||best.y!==cur.y)){cur.x=best.x;cur.y=best.y;computeIntent();
-       if(checkEnd())break;}
-     tgt=heroTargets(cur).sort((a,b)=>a.hp-b.hp)[0];}
-   if(tgt)doAttack(cur,tgt);else endTurn(cur);
-   steps++;
-   if(G.phase==='boon')pickBoon(1);
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: linear-gradient(180deg, #5ec8ff 0%, #aee6ff 30%, #fff3c4 72%, #ffd98a 100%);
+    font-family: Georgia, "Times New Roman", serif;
+    color: #33240f; overflow: hidden;
   }
-  return {phase:G.phase,map:G.map,round:G.round,score:G.score,heroes:alive('hero').length,foes:alive('foe').length,steps};}};
-newGame();
-if(qs.get('shot'))stageShot(qs.get('shot'));
-if(qs.get('auto')){const r=window.__game.autoPlay(600);
- document.title='AUTOPLAY '+JSON.stringify(r);
- const d=document.createElement('div');d.id='autoResult';d.textContent=JSON.stringify(r);document.body.appendChild(d);}
-refresh();requestAnimationFrame(draw);
-</script></body></html>
+  #app { width: 1280px; height: 480px; margin: 0 auto; padding: 5px 12px; position: relative; }
+  header { display: flex; align-items: center; gap: 12px; height: 46px; }
+  h1 {
+    font-size: 37px; letter-spacing: 1px; white-space: nowrap; color: #8a2d05;
+    text-shadow: 0 2px 0 #fff6d8, 0 4px 0 #f2a93b;
+  }
+  h1 .sun { color: #f07d08; }
+  #hook {
+    font-size: 19px; font-weight: bold; color: #4a2c05;
+    background: #fff8dc; border: 3px solid #d98a1f; border-radius: 13px;
+    padding: 6px 14px; white-space: nowrap; box-shadow: 0 3px 0 #b96f10;
+  }
+  #hook b { color: #c22e0e; }
+  #hud { margin-left: auto; display: flex; gap: 7px; }
+  .pill {
+    background: #fff7dd; border: 3px solid #d98a1f; border-radius: 12px;
+    padding: 2px 11px; font-size: 19px; font-weight: bold; text-align: center; min-width: 86px;
+  }
+  .pill small { display: block; font-size: 10px; letter-spacing: 2px; color: #96682a; }
+  main { display: flex; gap: 11px; }
+  #boardFrame {
+    flex: 0 0 700px; background: linear-gradient(180deg, #a06828, #7c4c14);
+    border: 4px solid #5e3808; border-radius: 15px; padding: 5px;
+    box-shadow: 0 8px 20px rgba(90,50,0,.4);
+  }
+  #board { display: block; border-radius: 9px; cursor: pointer; }
+  aside { flex: 1; display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .card {
+    background: linear-gradient(180deg, #fffdf2, #ffefc0);
+    border: 3px solid #d98a1f; border-radius: 13px; padding: 5px 10px;
+    box-shadow: 0 4px 10px rgba(90,50,0,.22);
+  }
+  #turnOrderCard { padding: 5px 9px 7px; }
+  .cardLabel { font-size: 11px; letter-spacing: 2px; font-weight: bold; color: #96682a; }
+  #turnOrder { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 3px; }
+  .turnChip {
+    font-size: 13px; font-weight: bold; border-radius: 8px; padding: 1px 6px;
+    border: 2px solid #0d7a8c; background: #d9fbff; color: #06414c;
+  }
+  .turnChip.foe { border-color: #b3231b; background: #ffe1dc; color: #6e0f0a; }
+  .turnChip.now { background: #ffd23e; border-color: #8a5a00; color: #4a2c05; transform: scale(1.12); }
+  .turnChip.done { opacity: .38; }
+  #objective { font-size: 16px; line-height: 1.25; }
+  #objective b { color: #c22e0e; }
+  #unitCard { min-height: 0; }
+  #unitName { font-size: 24px; color: #8a2d05; line-height: 1.05; }
+  #unitRole { font-size: 13.5px; font-style: italic; color: #7a5a22; }
+  .hpbar { height: 13px; background: #e8dcc0; border: 2px solid #8a5a24; border-radius: 8px; overflow: hidden; margin: 4px 0; position: relative; }
+  .hpfill { height: 100%; background: linear-gradient(90deg, #2fae4a, #8fe05a); }
+  .hpfill.foe { background: linear-gradient(90deg, #d92b1e, #ff8a5c); }
+  #hpText { position: absolute; inset: 0; text-align: center; font-size: 12px; font-weight: bold; color: #2c1c05; }
+  .statRow { display: flex; gap: 5px; flex-wrap: wrap; }
+  .stat { background: #fff; border: 2px solid #e0b96a; border-radius: 8px; padding: 0 7px; font-size: 14px; font-weight: bold; }
+  .stat span { color: #96682a; font-size: 10.5px; letter-spacing: 1px; }
+  #actions { display: flex; gap: 7px; }
+  button {
+    font-family: inherit; cursor: pointer; border-radius: 11px; border: 3px solid #8a5a24;
+    background: linear-gradient(180deg, #fff3cf, #ffd98a); color: #5b3208;
+    font-weight: bold; padding: 4px 9px; font-size: 15.5px; text-align: left;
+  }
+  button:hover:not(:disabled) { background: linear-gradient(180deg, #fff9e6, #ffe3a1); }
+  button:disabled { opacity: .42; cursor: default; }
+  button small { display: block; font-weight: normal; font-size: 11.5px; color: #7a5a22; }
+  #skillButton { flex: 1.55; border-color: #7a3fd1; background: linear-gradient(180deg, #f3e8ff, #d9bfff); color: #3c1470; }
+  #waitButton, #undoButton { flex: 1; text-align: center; }
+  #forecast { font-size: 15.5px; line-height: 1.25; min-height: 40px; }
+  #forecast b { color: #c22e0e; }
+  #forecast .good { color: #177a2c; font-weight: bold; }
+  #log { height: 43px; overflow: hidden; font-size: 13.5px; line-height: 1.28; }
+  #log div:first-child { font-weight: bold; }
+  footer { height: 22px; display: flex; align-items: center; gap: 14px; font-size: 14px; font-weight: bold; color: #5b3a14; }
+  footer .legendBlue { color: #0b6fd6; } footer .legendRed { color: #d92b1e; }
+  #helpButton { margin-left: auto; padding: 1px 12px; font-size: 14px; }
+  .overlay {
+    position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+    background: rgba(58, 32, 4, .55); z-index: 5;
+  }
+  .overlay.show { display: flex; }
+  .panel {
+    width: 880px; background: linear-gradient(180deg, #fffdf2, #ffe9b0);
+    border: 5px solid #d98a1f; border-radius: 20px; padding: 20px 30px; text-align: center;
+    box-shadow: 0 16px 40px rgba(60,30,0,.5);
+  }
+  .panel h2 { font-size: 40px; color: #8a2d05; margin-bottom: 6px; }
+  .panel p { font-size: 18.5px; line-height: 1.42; margin: 5px 0; }
+  .panel .big { font-size: 22px; font-weight: bold; }
+  .panel button { font-size: 21px; padding: 9px 26px; margin-top: 11px; text-align: center; }
+  #boonChoices { display: flex; gap: 12px; justify-content: center; margin-top: 10px; }
+  #boonChoices button { flex: 1; font-size: 19px; text-align: center; }
+  .rosterLine { font-size: 17px; font-weight: bold; color: #06414c; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1><span class="sun">☀</span> SUNFALL BANNER</h1>
+    <div id="hook">Every foe shows its next hit — <b>BREAK THE STORM'S PLAN!</b></div>
+    <div id="hud">
+      <div class="pill"><small>MAP</small><span id="hudMap">1 / 3</span></div>
+      <div class="pill"><small>ROUND</small><span id="hudRound">1</span></div>
+      <div class="pill"><small>SCORE</small><span id="hudScore">0</span></div>
+    </div>
+  </header>
+  <main>
+    <div id="boardFrame"><canvas id="board" width="682" height="372"></canvas></div>
+    <aside>
+      <div class="card" id="turnOrderCard">
+        <div class="cardLabel">⚔ TURN ORDER — WHO ACTS NEXT</div>
+        <div id="turnOrder"></div>
+      </div>
+      <div class="card" id="objective"></div>
+      <div class="card" id="unitCard">
+        <div id="unitName">MIRA SUNBLADE</div>
+        <div id="unitRole">Sun Knight of the Dawn Ford</div>
+        <div class="hpbar"><div class="hpfill" id="hpFill"></div><div id="hpText">HP 26 / 26</div></div>
+        <div class="statRow" id="statRow"></div>
+      </div>
+      <div id="actions">
+        <button id="skillButton">☀ Solar Arc<small>range 2 · splash</small></button>
+        <button id="undoButton">↩ Undo<small>take back move</small></button>
+        <button id="waitButton">⏭ Wait<small>end this turn</small></button>
+      </div>
+      <div class="card" id="forecast"></div>
+      <div class="card" id="log"></div>
+    </aside>
+  </main>
+  <footer>
+    <span><span class="legendBlue">■ blue</span> = move</span>
+    <span><span class="legendRed">■ red ring</span> = can strike</span>
+    <span>⚠ = foe will move &amp; hit there</span>
+    <span>🌲 forest +2 DEF · ⛰ hill +1 DEF/range · ✚ shrine heals</span>
+    <span>Keys: arrows + Enter · 1 skill · Space wait</span>
+    <button id="helpButton">? How to play</button>
+  </footer>
+
+  <div class="overlay" id="tutorialOverlay">
+    <div class="panel">
+      <h2>☀ SUNFALL BANNER</h2>
+      <p class="big">The Storm King's raiders telegraph every blow:<br>
+      a dashed line shows <b>who</b> each foe will hit, and <b>for how much</b>.</p>
+      <p>Move on <b style="color:#0b6fd6">blue tiles</b>, strike foes in the <b style="color:#d92b1e">red ring</b>, flank for +3,
+      stun to cancel a plan, or simply step out of the ⚠ danger tile. Survive 3 maps and bring down
+      <b>VEX, THE STORMKING</b>.</p>
+      <p class="rosterLine">MIRA ☀ Solar Arc · BRAM 🔔 Bell Ringer · SELLA 🏹 Piercing Volley · ODO ✚ Dawn Mend · PIP 🌀 Gale Step</p>
+      <button id="startButton">⚔ To battle — Map 1: Dawn Ford</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="boonOverlay">
+    <div class="panel">
+      <h2 id="boonTitle">☀ Map cleared!</h2>
+      <p id="boonText">The banner rises. Choose one boon before the next map:</p>
+      <div id="boonChoices"></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="endOverlay">
+    <div class="panel">
+      <h2 id="endTitle">🏆 THE BANNER FLIES AGAIN!</h2>
+      <p class="big" id="endText"></p>
+      <p class="rosterLine" id="endRoster"></p>
+      <button id="restartButton">↻ Play again</button>
+    </div>
+  </div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
